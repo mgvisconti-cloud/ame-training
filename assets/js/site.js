@@ -46,7 +46,7 @@
       var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 6000); });
       AME._sess = Promise.race([timeout, Promise.all([
         sb.from('sessions').select('id,course_id,starts_at,slot,location,seats_total,price_cents,booking_open,label,date_tbc,status').eq('status', 'programmata').gte('starts_at', since).order('starts_at'),
-        sb.from('session_availability').select('session_id,seats_left')
+        sb.rpc('session_seats')
       ])]).then(function (res) {
         if (res[0].error) throw res[0].error;
         var left = {}; (res[1].data || []).forEach(function (a) { left[a.session_id] = a.seats_left; });

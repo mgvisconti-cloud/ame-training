@@ -29,7 +29,7 @@
 
   var views = {
     sessions: function () {
-      return Promise.all([sb.from('sessions').select('*').order('starts_at'), sb.from('session_availability').select('*')]).then(function (r) {
+      return Promise.all([sb.from('sessions').select('*').order('starts_at'), sb.rpc('session_seats')]).then(function (r) {
         fail(r[0]); var left = {}; (r[1].data || []).forEach(function (a) { left[a.session_id] = a.seats_left; });
         var rows = r[0].data.map(function (s) {
           return '<tr data-id="' + s.id + '"><td><select data-k="course_id">' + courseOpts(s.course_id) + '</select></td>' +
