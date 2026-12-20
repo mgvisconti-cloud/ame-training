@@ -4,24 +4,31 @@
 
   // Comparsa morbida delle sezioni allo scorrimento
   if (!reduce && 'IntersectionObserver' in window) {
-    var secs = document.querySelectorAll('body > div > section:not(:first-of-type), main > div');
+    var secs = document.querySelectorAll('main > section:not(.hero) > .wrap, main > section.wrap, body.legacy > div > section:not(:first-of-type), body.legacy main > div');
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -10% 0px' });
     secs.forEach(function (s) { s.classList.add('reveal'); io.observe(s); });
   }
 
-  // Lista d'attesa: in attesa del collegamento al servizio email (double opt-in)
+  // Moduli lista d'attesa: in attesa del collegamento al servizio email (double opt-in)
+  var note = function (f) {
+    if (f.querySelector('.form-note')) return;
+    var p = document.createElement('p');
+    p.className = 'form-note'; p.setAttribute('role', 'status');
+    p.textContent = 'Anteprima: il modulo non è ancora collegato al servizio di invio email.';
+    f.appendChild(p);
+  };
   document.querySelectorAll('form').forEach(function (f) {
-    var btn = f.querySelector('button');
-    if (!btn || f.closest('[data-panel]')) return;
-    btn.addEventListener('click', function () {
-      if (f.querySelector('.form-note')) return;
-      var p = document.createElement('p');
-      p.className = 'form-note'; p.setAttribute('role', 'status');
-      p.textContent = 'Anteprima: il modulo non è ancora collegato al servizio di invio email.';
-      f.appendChild(p);
-    });
+    if (f.closest('[data-panel]')) return;
+    f.addEventListener('submit', function (e) { e.preventDefault(); note(f); });
+    var b = f.querySelector('button[type="button"]');
+    if (b) b.addEventListener('click', function () { note(f); });
+  });
+
+  // Menu mobile: chiudi dopo la scelta
+  document.querySelectorAll('.menu a').forEach(function (a) {
+    a.addEventListener('click', function () { a.closest('details').removeAttribute('open'); });
   });
 
   // Calendario: filtro per corso

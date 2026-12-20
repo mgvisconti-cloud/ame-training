@@ -14,7 +14,7 @@ Sito statico (HTML, CSS e JavaScript senza librerie) di AMÈ TRAINING, formazion
 | `coming-soon.html` | Fase 1: pagina pre-lancio con lista d'attesa |
 | `privacy.html`, `cookie.html`, `termini.html` | Testi legali (da redigere) |
 
-Stili condivisi in `assets/css/site.css`, interazioni in `assets/js/site.js`, foto in `assets/img/`.
+Home, scheda corso e calendario usano le classi di `assets/css/site.css`; prenotazione, area riservata e coming soon hanno ancora stili in linea (classe `legacy`). Stili condivisi in `assets/css/site.css`, interazioni in `assets/js/site.js`, foto in `assets/img/`.
 
 ## Stato: anteprima
 
