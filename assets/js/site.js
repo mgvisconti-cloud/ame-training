@@ -80,21 +80,28 @@
   onScroll();
   var bt = $('.back-top'); if (bt) bt.addEventListener('click', function () { w.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
-  $$('.dd').forEach(function (dd) {
-    var b = $('button', dd);
-    b.addEventListener('click', function () {
-      var on = !dd.classList.contains('on');
-      $$('.dd').forEach(function (x) { x.classList.remove('on'); $('button', x).setAttribute('aria-expanded', 'false'); });
-      dd.classList.toggle('on', on); b.setAttribute('aria-expanded', String(on));
-    });
-    dd.addEventListener('mouseleave', function () { dd.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); });
+  /* menu a tendina: si apre con clic (o passando sopra col mouse), si chiude con un nuovo clic, fuori, Esc o uscendo */
+  var dds = $$('.dd');
+  function setDD(dd, on) {
+    dd.classList.toggle('on', on); $('button', dd).setAttribute('aria-expanded', String(on));
+  }
+  function closeAll(except) { dds.forEach(function (x) { if (x !== except) setDD(x, false); }); }
+  dds.forEach(function (dd) {
+    var b = $('button', dd), t;
+    b.addEventListener('click', function (e) { e.stopPropagation(); var on = !dd.classList.contains('on'); closeAll(dd); setDD(dd, on); });
+    if (fine) {
+      dd.addEventListener('mouseenter', function () { clearTimeout(t); t = setTimeout(function () { closeAll(dd); setDD(dd, true); }, 120); });
+      dd.addEventListener('mouseleave', function () { clearTimeout(t); t = setTimeout(function () { setDD(dd, false); }, 220); });
+    }
+    $$('.mega a', dd).forEach(function (a) { a.addEventListener('click', function () { setDD(dd, false); }); });
+    dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) setDD(dd, false); });
   });
   d.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    $$('.dd.on').forEach(function (x) { x.classList.remove('on'); });
+    dds.forEach(function (x) { if (x.classList.contains('on')) { setDD(x, false); $('button', x).focus(); } });
     if (h && h.classList.contains('open')) toggleDrawer(false);
   });
-  d.addEventListener('click', function (e) { if (!e.target.closest('.dd')) $$('.dd.on').forEach(function (x) { x.classList.remove('on'); }); });
+  d.addEventListener('click', function (e) { if (!e.target.closest('.dd')) closeAll(); });
   var burger = $('.burger');
   function toggleDrawer(on) {
     h.classList.toggle('open', on); d.body.classList.toggle('lock', on);
@@ -139,7 +146,11 @@
     chip.addEventListener('click', function () {
       var f = chip.dataset.filter;
       all.forEach(function (x) { x.setAttribute('aria-pressed', String(x === chip)); });
-      $$('#course-grid > .card').forEach(function (card) { card.hidden = !(f === 'Tutti' || (card.dataset.family || '').indexOf(f) > -1); });
+      $$('#course-grid > .card').forEach(function (card) {
+        var show = f === 'Tutti' || (card.dataset.family || '').indexOf(f) > -1;
+        card.hidden = !show; card.classList.remove('pop', 'rv'); card.classList.add('in');
+        if (show && !reduce) { void card.offsetWidth; card.classList.add('pop'); }
+      });
     });
   });
 

@@ -192,8 +192,8 @@ def course_grid(filters=True):
     chips = ""
     if filters:
         chips = ('<div class="filters" role="group" aria-label="Filtra i corsi">'
-                 + "".join(f'<button type="button" class="chip" data-filter="{f}" aria-pressed="{str(f == "Tutti").lower()}">{f}</button>'
-                           for f in ["Tutti", "Introduttivo", "Tossina", "Filler"]) + "</div>")
+                 + "".join(f'<button type="button" class="chip" data-filter="{f}" aria-pressed="{str(f == "Tutti").lower()}">{f}<span class="cnt">{n}</span></button>'
+                           for f, n in [("Tutti", len(COURSES))] + [(fam, sum(c["family"] == fam for c in COURSES)) for fam in ["Introduttivo", "Tossina", "Filler"]]) + "</div>")
     cards = "".join(course_card(c, i) for i, c in enumerate(COURSES))
     feature = f'''<div class="card feature rv rv-d2" data-family="Tossina Filler"><div class="card-b" style="justify-content:center;gap:20px;position:relative">
 <p class="kicker">Giornata tipo</p><h3>Mattina e pomeriggio, <em>due moduli.</em></h3>
