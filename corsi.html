@@ -48,20 +48,21 @@
 <button type="button" class="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
 </div>
 </div>
-<div class="drawer" id="drawer" aria-label="Menu">
-<nav>
-<a href="index.html" style="transition-delay:.08s"><small>01</small>Home</a>
-<a href="academy.html" style="transition-delay:.12s"><small>02</small>Academy</a>
-<a href="corsi.html" style="transition-delay:.16s"><small>03</small>Corsi</a>
-<div class="sub"><a href="corso-essentials.html">ESSENTIALS</a><a href="corso-toxin-1.html">TOXIN 1</a><a href="corso-toxin-2.html">TOXIN 2</a><a href="corso-filler-1.html">FILLER 1</a><a href="corso-filler-2.html">FILLER 2</a></div>
-<a href="docenti.html" style="transition-delay:.2s"><small>04</small>Docenti</a>
-<a href="calendario.html" style="transition-delay:.24s"><small>05</small>Calendario</a>
-<a href="contatti.html" style="transition-delay:.28s"><small>06</small>Contatti</a>
-<a href="area-riservata.html" style="transition-delay:.32s"><small>07</small>Area riservata</a>
-</nav>
-<div class="drawer-f"><a href="index.html#lista" class="btn sand block">Lista d’attesa <span class="arr" aria-hidden="true">→</span></a><span>Formazione pratica in medicina estetica per medici · Vicenza</span></div>
-</div>
 </header>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+<div class="drawer-top"><a href="index.html" class="logo" aria-label="AMÈ TRAINING, home"><b>AMÈ</b><span>TRAINING</span><i></i></a>
+<button type="button" class="drawer-x" aria-label="Chiudi il menu"><i></i><i></i></button></div>
+<nav class="drawer-nav" aria-label="Menu mobile">
+<a href="index.html">Home</a>
+<a href="academy.html">Academy</a>
+<div class="dw-group"><div class="dw-row"><a href="corsi.html">Corsi</a><button type="button" class="dw-tog" aria-expanded="false" aria-controls="dw-corsi" aria-label="Mostra i corsi"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="dw-courses" id="dw-corsi"><a href="corso-essentials.html"><b>ESSENTIALS</b><small>Introduttivo</small></a><a href="corso-toxin-1.html"><b>TOXIN 1</b><small>Tossina · Base</small></a><a href="corso-toxin-2.html"><b>TOXIN 2</b><small>Tossina · Avanzato</small></a><a href="corso-filler-1.html"><b>FILLER 1</b><small>Filler · Base</small></a><a href="corso-filler-2.html"><b>FILLER 2</b><small>Filler · Avanzato</small></a></div></div>
+<a href="docenti.html">Docenti</a>
+<a href="calendario.html">Calendario</a>
+<a href="contatti.html">Contatti</a>
+</nav>
+<div class="drawer-f"><a href="area-riservata.html" class="btn glass block"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Area riservata</a><a href="index.html#lista" class="btn sand block">Lista d’attesa <span class="arr" aria-hidden="true">→</span></a></div>
+</div>
 <main id="main">
 <section class="page-h grain" style="--img:url(../img/pratica-guidata.jpg)"><div class="wrap"><nav class="crumb" aria-label="Percorso"><a href="index.html">Home</a> / Corsi</nav>
 <p class="kicker rv">I corsi</p><h1 class="rv rv-d1">Cinque percorsi, <em>dalle basi all'avanzato.</em></h1><p class="lead rv rv-d2">Teoria online e pratica guidata su pazienti reali. Ogni modulo si prenota anche singolarmente.</p></div></section>

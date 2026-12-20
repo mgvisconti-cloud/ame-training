@@ -99,17 +99,28 @@
   d.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     dds.forEach(function (x) { if (x.classList.contains('on')) { setDD(x, false); $('button', x).focus(); } });
-    if (h && h.classList.contains('open')) toggleDrawer(false);
+    if (d.documentElement.classList.contains('menu-open')) toggleDrawer(false);
   });
   d.addEventListener('click', function (e) { if (!e.target.closest('.dd')) closeAll(); });
-  var burger = $('.burger');
+  var burger = $('.burger'), drawer = $('#drawer'), root = d.documentElement, lastFocus = null;
   function toggleDrawer(on) {
-    h.classList.toggle('open', on); d.body.classList.toggle('lock', on);
-    burger.setAttribute('aria-expanded', String(on)); burger.setAttribute('aria-label', on ? 'Chiudi il menu' : 'Apri il menu');
+    if (!drawer) return;
+    if (on) { lastFocus = d.activeElement; drawer.hidden = false; void drawer.offsetWidth; }
+    root.classList.toggle('menu-open', on); d.body.classList.toggle('lock', on);
+    if (burger) { burger.setAttribute('aria-expanded', String(on)); burger.setAttribute('aria-label', on ? 'Chiudi il menu' : 'Apri il menu'); }
+    if (on) { var x = $('.drawer-x', drawer); if (x) x.focus({ preventScroll: true }); }
+    else { setTimeout(function () { if (!root.classList.contains('menu-open')) drawer.hidden = true; }, 400); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
   }
-  if (burger) {
-    burger.addEventListener('click', function () { toggleDrawer(!h.classList.contains('open')); });
-    $$('.drawer a').forEach(function (a) { a.addEventListener('click', function () { toggleDrawer(false); }); });
+  if (burger && drawer) {
+    burger.addEventListener('click', function () { toggleDrawer(!root.classList.contains('menu-open')); });
+    $('.drawer-x', drawer).addEventListener('click', function () { toggleDrawer(false); });
+    $$('a', drawer).forEach(function (a) { a.addEventListener('click', function () { toggleDrawer(false); }); });
+    var tog = $('.dw-tog', drawer);
+    if (tog) tog.addEventListener('click', function () {
+      var g = tog.closest('.dw-group'), on = !g.classList.contains('on');
+      g.classList.toggle('on', on); tog.setAttribute('aria-expanded', String(on)); tog.setAttribute('aria-label', on ? 'Nascondi i corsi' : 'Mostra i corsi');
+    });
+    w.addEventListener('resize', function () { if (w.innerWidth > 1120 && root.classList.contains('menu-open')) toggleDrawer(false); });
   }
 
   /* ---------------------------------------------------------- comparsa allo scorrimento + contatori */

@@ -85,7 +85,7 @@ def header(active=""):
     course_links = "".join(
         f'<a href="{url(c)}"><img src="assets/img/{c["img"]}" alt="" loading="lazy"><span><b>{c["name"]}</b>'
         f'<small>{c["kicker"]} · {c["level"]}</small></span><span class="go">→</span></a>' for c in COURSES)
-    drawer_courses = "".join(f'<a href="{url(c)}">{c["name"].replace("AMÈ ", "")}</a>' for c in COURSES)
+    drawer_courses = "".join(f'<a href="{url(c)}"><b>{c["name"].replace("AMÈ ", "")}</b><small>{c["family"] if c["family"]==c["level"] else c["family"]+" · "+c["level"]}</small></a>' for c in COURSES)
     return f'''
 <a href="#main" class="skip">Vai al contenuto</a>
 <div class="notice" id="notice"><span class="dot" aria-hidden="true"></span>Prima edizione a Vicenza · metà febbraio 2027 · <a href="index.html#lista">Entra nella lista d'attesa</a></div>
@@ -114,20 +114,21 @@ def header(active=""):
 <button type="button" class="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
 </div>
 </div>
-<div class="drawer" id="drawer" aria-label="Menu">
-<nav>
-<a href="index.html" style="transition-delay:.08s"><small>01</small>Home</a>
-<a href="academy.html" style="transition-delay:.12s"><small>02</small>Academy</a>
-<a href="corsi.html" style="transition-delay:.16s"><small>03</small>Corsi</a>
-<div class="sub">{drawer_courses}</div>
-<a href="docenti.html" style="transition-delay:.2s"><small>04</small>Docenti</a>
-<a href="calendario.html" style="transition-delay:.24s"><small>05</small>Calendario</a>
-<a href="contatti.html" style="transition-delay:.28s"><small>06</small>Contatti</a>
-<a href="area-riservata.html" style="transition-delay:.32s"><small>07</small>Area riservata</a>
+</header>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+<div class="drawer-top"><a href="index.html" class="logo" aria-label="AMÈ TRAINING, home"><b>AMÈ</b><span>TRAINING</span><i></i></a>
+<button type="button" class="drawer-x" aria-label="Chiudi il menu"><i></i><i></i></button></div>
+<nav class="drawer-nav" aria-label="Menu mobile">
+<a href="index.html">Home</a>
+<a href="academy.html">Academy</a>
+<div class="dw-group"><div class="dw-row"><a href="corsi.html">Corsi</a><button type="button" class="dw-tog" aria-expanded="false" aria-controls="dw-corsi" aria-label="Mostra i corsi">{ic("chev", 12, sw=2)}</button></div>
+<div class="dw-courses" id="dw-corsi">{drawer_courses}</div></div>
+<a href="docenti.html">Docenti</a>
+<a href="calendario.html">Calendario</a>
+<a href="contatti.html">Contatti</a>
 </nav>
-<div class="drawer-f">{cta_main("btn sand block")}<span>Formazione pratica in medicina estetica per medici · Vicenza</span></div>
-</div>
-</header>'''
+<div class="drawer-f"><a href="area-riservata.html" class="btn glass block">{ic("user", 16)}Area riservata</a>{cta_main("btn sand block")}</div>
+</div>'''
 
 
 def footer(scripts=()):
