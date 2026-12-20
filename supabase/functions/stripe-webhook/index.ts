@@ -1,7 +1,7 @@
 // POST /functions/v1/stripe-webhook · riceve gli eventi Stripe (firma verificata)
-// Eventi: checkout.session.completed → prenotazione pagata, area video sbloccata, email di conferma
-//         checkout.session.expired   → posto liberato
-import { admin, emailLayout, esc, sendEmail, SITE_URL } from "../_shared/util.ts";
+// checkout.session.completed / async_payment_succeeded → pagamento registrato, area riservata sbloccata, email
+// checkout.session.expired / async_payment_failed     → movimento scaduto, posto liberato se non c'era nulla di pagato
+import { admin, emailLayout, esc, euro, sendEmail, sessionInfo, SITE_URL } from "../_shared/util.ts";
 
 async function verify(payload: string, header: string, secret: string): Promise<boolean> {
   const parts = Object.fromEntries(header.split(",").map((kv) => kv.split("=") as [string, string]));
@@ -22,29 +22,35 @@ Deno.serve(async (req) => {
   const event = JSON.parse(payload);
   const cs = event.data?.object;
   const db = admin();
+  const paymentId: string | undefined = cs?.metadata?.payment_id;
 
-  if (event.type === "checkout.session.completed" && cs?.payment_status === "paid") {
-    const { data: b, error } = await db.rpc("mark_booking_paid", { p_stripe_session: cs.id, p_payment_intent: cs.payment_intent ?? null });
+  const paid = (event.type === "checkout.session.completed" && cs?.payment_status === "paid") || event.type === "checkout.session.async_payment_succeeded";
+  if (paid && paymentId) {
+    const { data: b, error } = await db.rpc("apply_payment", { p_payment: paymentId, p_payment_intent: cs.payment_intent ?? null });
     if (error) { console.error(error); return new Response("errore", { status: 500 }); }
     if (b?.id) {
-      const { data: s } = await db.from("sessions").select("starts_at, slot, location, courses(name)").eq("id", b.session_id).single();
-      const when = new Date(s!.starts_at).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" });
-      // deno-lint-ignore no-explicit-any
-      const name = (s as any).courses?.name ?? "il corso";
-      await sendEmail(b.email, `Iscrizione confermata · ${name}`, emailLayout(
-        `Benvenuta/o, ${esc(b.first_name)}.`,
-        `<p>La tua iscrizione a <b>${esc(name)}</b> è confermata.</p>
-         <p><b>Quando:</b> ${when}, ${esc(s!.slot)}<br><b>Dove:</b> ${esc(s!.location)} (l'indirizzo esatto ti sarà comunicato nei giorni precedenti)</p>
-         <p>La teoria del corso (circa 30 minuti) e il Course Book sono già disponibili nella tua area riservata: accedi con questa email, riceverai un link di accesso senza password.</p>`,
+      const info = await sessionInfo(db, b.session_id);
+      const full = b.status === "pagata";
+      const rest = b.amount_cents - b.paid_cents;
+      const due = b.balance_due_at ? new Date(b.balance_due_at).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" }) : "";
+      await sendEmail(b.email, full ? `Iscrizione confermata · ${info.name}` : `Acconto ricevuto · ${info.name}`, emailLayout(
+        full ? `Benvenuta/o, ${esc(b.first_name)}.` : `Acconto ricevuto, ${esc(b.first_name)}.`,
+        `<p>${full ? "La tua iscrizione a" : "Il tuo posto a"} <b>${esc(info.name)}</b> è ${full ? "confermata" : "garantito"}.</p>
+         <p><b>Quando:</b> ${esc(info.when)}, ${esc(info.slot)}<br><b>Dove:</b> ${esc(info.location)} (l'indirizzo esatto ti sarà comunicato nei giorni precedenti)<br>
+         <b>Versato:</b> ${euro(b.paid_cents)}${full ? "" : `<br><b>Residuo:</b> ${euro(rest)}${due ? ` entro il ${due}` : ""}, da pagare dall'area riservata`}</p>
+         <p>La teoria del corso e il Course Book sono già disponibili nella tua area riservata: accedi con questa email, riceverai un link di accesso senza password.</p>`,
         { href: `${SITE_URL}/area-riservata.html`, label: "Vai all'area riservata" },
       ));
       const notify = Deno.env.get("ADMIN_NOTIFY_EMAIL");
-      if (notify) await sendEmail(notify, `Nuova iscrizione · ${name}`, emailLayout("Nuova iscrizione",
-        `<p>${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.email)}) · Ordine ${esc(b.ordine_province)} n. ${esc(b.ordine_number)}</p><p>${when}, ${esc(s!.slot)}</p>`,
+      if (notify) await sendEmail(notify, `${full ? "Iscrizione saldata" : "Acconto ricevuto"} · ${info.name}`, emailLayout(full ? "Iscrizione saldata" : "Acconto ricevuto",
+        `<p>${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.email)}) · Ordine ${esc(b.ordine_province)} n. ${esc(b.ordine_number)}</p><p>${esc(info.when)}, ${esc(info.slot)} · versato ${euro(b.paid_cents)} su ${euro(b.amount_cents)}</p>`,
         { href: `${SITE_URL}/admin.html`, label: "Apri il pannello" }));
     }
-  } else if (event.type === "checkout.session.expired") {
-    await db.from("bookings").update({ status: "scaduta" }).eq("stripe_session_id", cs.id).eq("status", "in_attesa_pagamento");
+  } else if ((event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") && paymentId) {
+    const { data: p } = await db.from("payments").update({ status: "scaduto" }).eq("id", paymentId).eq("status", "in_attesa").select("booking_id, kind").maybeSingle();
+    if (p && p.kind !== "residuo") {
+      await db.from("bookings").update({ status: "scaduta" }).eq("id", p.booking_id).eq("status", "in_attesa_pagamento").eq("paid_cents", 0);
+    }
   }
   return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
 });

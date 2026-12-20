@@ -19,9 +19,11 @@
       client = w.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
       return client;
     },
-    fn: function (name, body) {
+    fn: function (name, body, token) {
+      var hd = { 'Content-Type': 'application/json', apikey: cfg.supabaseKey };
+      if (token) hd.Authorization = 'Bearer ' + token;
       return fetch(cfg.supabaseUrl + '/functions/v1/' + name, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseKey },
+        method: 'POST', headers: hd,
         body: JSON.stringify(body)
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Errore ' + r.status); return j; }); });
     },
@@ -45,7 +47,7 @@
       var since = new Date(Date.now() - 864e5).toISOString();
       var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 6000); });
       AME._sess = Promise.race([timeout, Promise.all([
-        sb.from('sessions').select('id,course_id,starts_at,slot,location,seats_total,price_cents,booking_open,label,date_tbc,status').eq('status', 'programmata').gte('starts_at', since).order('starts_at'),
+        sb.from('sessions').select('id,course_id,starts_at,slot,location,seats_total,price_cents,booking_open,label,date_tbc,status,deposit_cents,balance_days').eq('status', 'programmata').gte('starts_at', since).order('starts_at'),
         sb.rpc('session_seats')
       ])]).then(function (res) {
         if (res[0].error) throw res[0].error;
@@ -218,6 +220,7 @@
     var o = {};
     $$('input,select,textarea', f).forEach(function (el) {
       if (!el.name) return;
+      if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; return; }
       if (el.type === 'checkbox') { if (el.name === 'courses') { (o.courses = o.courses || []); if (el.checked) o.courses.push(el.value); } else o[el.name] = el.checked; }
       else o[el.name] = el.value.trim();
     });
@@ -225,7 +228,7 @@
   }
   AME.formData = formData;
   function validate(f) {
-    var bad = $$('[required]', f).filter(function (el) { return el.type === 'checkbox' ? !el.checked : !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value)); });
+    var bad = $$('[required]', f).filter(function (el) { return !el.closest('[hidden]') && el.offsetParent !== null; }).filter(function (el) { return el.type === 'checkbox' ? !el.checked : !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value)); });
     $$('[aria-invalid]', f).forEach(function (el) { el.removeAttribute('aria-invalid'); });
     bad.forEach(function (el) { el.setAttribute('aria-invalid', 'true'); });
     if (bad.length) { bad[0].focus(); AME.msg(f, 'Controlla i campi obbligatori evidenziati.', 'err'); }

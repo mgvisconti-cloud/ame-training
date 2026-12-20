@@ -65,38 +65,92 @@
 </div>
 <main id="main">
 <section class="page-h grain" style="--img:url(../img/pratica-guidata.jpg)"><div class="wrap"><nav class="crumb" aria-label="Percorso"><a href="index.html">Home</a> / Prenotazione</nav>
-<p class="kicker rv">Iscrizione</p><h1 class="rv rv-d1">Prenota <em>il tuo posto.</em></h1><p class="lead rv rv-d2">Scegli la data, inserisci i tuoi dati e paga online in modo sicuro.</p></div></section>
-<section class="sec"><div class="wrap">
+<p class="kicker rv">Iscrizione</p><h1 class="rv rv-d1">Prenota <em>il tuo posto.</em></h1><p class="lead rv rv-d2">Tre passaggi: scegli la data, inserisci i tuoi dati, scegli come pagare.</p></div></section>
+<section class="sec bk-sec"><div class="wrap">
+<div class="demo-bar" id="bk-demo" hidden>Anteprima dimostrativa: data e importi di esempio, nessun pagamento reale.</div>
 <ol class="stepper" aria-label="Passaggi"><li class="on" data-step="1"><i>1</i>Corso e data</li><li data-step="2"><i>2</i>I tuoi dati</li><li data-step="3"><i>3</i>Pagamento</li></ol>
-<div class="split" style="align-items:start;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+<div class="split bk-grid">
 <form class="stack" id="booking" novalidate>
 <div data-panel="1" class="stack">
-<h2 style="font-size:clamp(30px,3vw,40px)">Scegli corso e data</h2>
+<h2 class="bk-h">Scegli corso e data</h2>
 <div class="stack" id="bk-sessions" style="gap:14px"><p class="muted">Caricamento delle date…</p></div>
 </div>
+
 <div data-panel="2" class="stack" hidden>
-<h2 style="font-size:clamp(30px,3vw,40px)">I tuoi dati</h2>
-<div class="form" style="box-shadow:var(--sh-2)">
+<h2 class="bk-h">I tuoi dati</h2>
+<div class="form bk-card">
+<p class="kicker">Partecipante</p>
 <div class="grid2"><label class="fl">Nome<input name="first_name" autocomplete="given-name" required></label><label class="fl">Cognome<input name="last_name" autocomplete="family-name" required></label></div>
-<div class="grid2"><label class="fl">Email<input type="email" name="email" autocomplete="email" required></label><label class="fl">Telefono<input type="tel" name="phone" autocomplete="tel"></label></div>
-<div class="grid2"><label class="fl">Ordine dei Medici di (provincia)<input name="ordine_province" required></label><label class="fl">N. iscrizione all'Ordine<input name="ordine_number" required></label></div>
+<div class="grid2"><label class="fl">Email<input type="email" name="email" autocomplete="email" required inputmode="email"></label><label class="fl">Telefono<input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label></div>
+<div class="grid2"><label class="fl">Ordine dei Medici di (provincia)<input name="ordine_province" required></label><label class="fl">N. iscrizione all'Ordine<input name="ordine_number" required inputmode="numeric"></label></div>
 <label class="fl">Specializzazione (facoltativo)<input name="specialization"></label>
-<div class="grid2"><label class="fl">Codice fiscale o P.IVA per la fattura<input name="tax_code"></label><label class="fl">Indirizzo di fatturazione<input name="billing_address" autocomplete="street-address"></label></div>
-<label class="fl">Note (facoltativo)<textarea name="notes" rows="3"></textarea></label>
+</div>
+<div class="form bk-card">
+<p class="kicker">Fatturazione</p>
+<div class="seg" role="radiogroup" aria-label="Intestazione della fattura">
+<label><input type="radio" name="invoice_type" value="privato" checked><span>Privato</span></label>
+<label><input type="radio" name="invoice_type" value="professionista"><span>Libero professionista</span></label>
+<label><input type="radio" name="invoice_type" value="azienda"><span>Struttura / società</span></label>
+</div>
+<div data-inv="azienda" hidden><label class="fl">Ragione sociale<input name="company_name" data-req="azienda" autocomplete="organization"></label></div>
+<div class="grid2">
+<label class="fl">Codice fiscale<input name="tax_code" autocapitalize="characters" maxlength="16"></label>
+<label class="fl" data-inv="professionista azienda" hidden>Partita IVA<input name="vat_number" data-req="professionista azienda" inputmode="numeric" maxlength="13"></label>
+</div>
+<label class="fl">Indirizzo di fatturazione<input name="billing_address" autocomplete="street-address" placeholder="Via, numero, CAP, città"></label>
+<div class="grid2" data-inv="professionista azienda" hidden>
+<label class="fl">Codice destinatario SDI<input name="sdi_code" maxlength="7" autocapitalize="characters" placeholder="7 caratteri"></label>
+<label class="fl">oppure PEC<input type="email" name="pec" inputmode="email"></label>
+</div>
+<p class="muted small">Ricevi la fattura elettronica dopo il pagamento.</p>
+</div>
+<div class="form bk-card">
+<label class="fl">Note (facoltativo)<textarea name="notes" rows="3" placeholder="Esigenze particolari, domande…"></textarea></label>
 <label class="check"><input type="checkbox" name="accept_terms" required><span>Accetto i <a href="termini.html" target="_blank">Termini e le condizioni di iscrizione, cancellazione e rimborso</a> e ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>. (obbligatorio)</span></label>
-<label class="check"><input type="checkbox" name="marketing"><span>Acconsento a ricevere comunicazioni promozionali. (facoltativo)</span></label>
+<label class="check"><input type="checkbox" name="marketing"><span>Acconsento a ricevere comunicazioni su corsi e novità. (facoltativo)</span></label>
 </div>
 </div>
+
 <div data-panel="3" class="stack" hidden>
-<h2 style="font-size:clamp(30px,3vw,40px)">Pagamento</h2>
-<div class="form" style="box-shadow:var(--sh-2)"><p>Verrai indirizzato alla pagina di pagamento sicura di Stripe (carta, Apple Pay, Google Pay). Il posto resta riservato per 30 minuti.</p>
-<p class="muted small" style="display:flex;gap:10px;align-items:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Non conserviamo i dati della tua carta.</p></div>
+<h2 class="bk-h">Come vuoi pagare?</h2>
+<div class="pay-opts" id="bk-pay" role="radiogroup" aria-label="Modalità di pagamento">
+<label class="pay"><input type="radio" name="payment_option" value="saldo" checked>
+<span class="pay-i"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></span>
+<span class="pay-t"><b>Paga l'intera quota</b><small>Carta, Apple Pay, Google Pay, PayPal o Klarna in 3 rate senza interessi. Conferma immediata.</small></span>
+<span class="pay-a" data-amt="saldo">—</span><em class="pay-tag">Più scelto</em></label>
+<label class="pay" id="bk-pay-acconto"><input type="radio" name="payment_option" value="acconto">
+<span class="pay-i"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l6.4-6.4"/></svg></span>
+<span class="pay-t"><b>Acconto ora, saldo dopo</b><small data-txt="acconto">Blocchi il posto con l'acconto e paghi il resto dall'area riservata prima del corso.</small></span>
+<span class="pay-a" data-amt="acconto">—</span></label>
+<label class="pay"><input type="radio" name="payment_option" value="bonifico">
+<span class="pay-i"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span>
+<span class="pay-t"><b>Bonifico bancario</b><small>Il posto resta riservato per 3 giorni. Ti inviamo subito le coordinate via email.</small></span>
+<span class="pay-a" data-amt="bonifico">—</span></label>
 </div>
+<div class="pay-trust">
+<div class="pms"><span class="pm">VISA</span><span class="pm">Mastercard</span><span class="pm">Amex</span><span class="pm">Apple Pay</span><span class="pm">Google Pay</span><span class="pm">PayPal</span><span class="pm">Klarna</span></div>
+<ul><li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento protetto da Stripe e 3D Secure: i dati della carta non passano dal nostro sito.</span></li>
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Fattura elettronica intestata a te o alla tua struttura.</span></li>
+<li><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Condizioni di cancellazione e rimborso chiare, nei <a href="termini.html" target="_blank">Termini</a>.</span></li></ul>
+</div>
+</div>
+
+<div data-panel="4" class="stack" hidden>
+<div class="form bk-card done-card">
+<span class="done-ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+<h2 class="bk-h">Posto riservato per 3 giorni</h2>
+<p>Ti abbiamo inviato queste coordinate anche via email. Appena riceviamo il bonifico confermiamo l'iscrizione e si sblocca la tua area riservata.</p>
+<div class="iban" id="bk-iban"></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><a href="area-riservata.html" class="btn">Area riservata <span class="arr" aria-hidden="true">→</span></a><a href="index.html" class="btn ghost">Torna alla home</a></div>
+</div>
+</div>
+
 <div id="bk-msg" role="status"></div>
-<div style="display:flex;gap:14px;flex-wrap:wrap"><button type="button" class="btn ghost" id="bk-back" hidden>Indietro</button><button type="button" class="btn" id="bk-next">Continua <span class="arr" aria-hidden="true">→</span></button></div>
+<div class="bk-nav" id="bk-nav"><button type="button" class="btn ghost" id="bk-back" hidden>Indietro</button><button type="button" class="btn" id="bk-next">Continua <span class="arr" aria-hidden="true">→</span></button></div>
 </form>
 <aside class="summary" aria-live="polite"><p class="kicker">Riepilogo</p><h3 id="sum-course">Seleziona una data</h3>
-<div class="rows"><div><span>Data</span><span id="sum-date">—</span></div><div><span>Fascia</span><span id="sum-slot">—</span></div><div><span>Sede</span><span id="sum-loc">—</span></div><div><span>Quota</span><span id="sum-price">—</span></div></div>
+<div class="rows"><div><span>Data</span><span id="sum-date">—</span></div><div><span>Fascia</span><span id="sum-slot">—</span></div><div><span>Sede</span><span id="sum-loc">—</span></div><div><span>Quota</span><span id="sum-price">—</span></div>
+<div class="sum-today"><span>Da pagare oggi</span><span id="sum-today">—</span></div><div id="sum-rest-row" hidden><span>Residuo</span><span id="sum-rest">—</span></div></div>
 <p style="font-size:13.5px;color:#CDBFA6">Include teoria online, Course Book, materiali, pratica su 3–4 pazienti e attestato privato, non ECM.</p></aside>
 </div>
 </div></section>

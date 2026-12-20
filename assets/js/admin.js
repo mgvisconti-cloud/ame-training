@@ -38,24 +38,35 @@
             '<td><input data-k="location" value="' + esc(s.location) + '"></td>' +
             '<td><input type="number" min="1" data-k="seats_total" value="' + s.seats_total + '" style="width:70px"><span class="small muted">' + (left[s.id] != null ? left[s.id] : s.seats_total) + ' liberi</span></td>' +
             '<td><input data-k="price_cents" placeholder="in definizione" value="' + euro(s.price_cents) + '" style="width:100px"></td>' +
+            '<td><input data-k="deposit_cents" placeholder="nessuno" value="' + euro(s.deposit_cents) + '" style="width:90px"><span class="small muted">saldo ' + '<input type="number" min="0" max="120" data-k="balance_days" value="' + (s.balance_days == null ? 21 : s.balance_days) + '" style="width:56px"> gg prima</span></td>' +
             '<td><input data-k="label" value="' + esc(s.label || '') + '" placeholder="es. Edizione pilota"></td>' +
             '<td><label class="small"><input type="checkbox" data-k="booking_open"' + (s.booking_open ? ' checked' : '') + ' style="width:auto"> aperte</label></td>' +
             '<td><select data-k="status">' + ['programmata', 'annullata', 'conclusa'].map(function (x) { return '<option' + (x === s.status ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></td>' +
             '<td><button class="btn sm" data-save>Salva</button></td></tr>';
         }).join('');
-        return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><p class="muted small">Prezzo in euro (vuoto = in definizione). Le prenotazioni online si attivano solo con prezzo e “aperte”.</p><button class="btn sm" data-new>+ Nuova data</button></div>' +
-          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Corso</th><th>Inizio</th><th>Fascia</th><th>Sede</th><th>Posti</th><th>Prezzo €</th><th>Etichetta</th><th>Prenotazioni</th><th>Stato</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+        return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><p class="muted small">Prezzo e acconto in euro (prezzo vuoto = in definizione, acconto vuoto = solo saldo o bonifico). Le prenotazioni online si attivano solo con prezzo e “aperte”.</p><button class="btn sm" data-new>+ Nuova data</button></div>' +
+          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Corso</th><th>Inizio</th><th>Fascia</th><th>Sede</th><th>Posti</th><th>Prezzo €</th><th>Acconto €</th><th>Etichetta</th><th>Prenotazioni</th><th>Stato</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
       });
     },
     bookings: function () {
-      return sb.from('bookings').select('id,created_at,status,first_name,last_name,email,phone,ordine_province,ordine_number,specialization,tax_code,billing_address,amount_cents,paid_at,notes,sessions(starts_at,slot,course_id)').order('created_at', { ascending: false }).then(function (r) {
+      return sb.from('bookings').select('id,created_at,status,first_name,last_name,email,phone,ordine_province,ordine_number,specialization,tax_code,billing_address,invoice_type,company_name,vat_number,sdi_code,pec,payment_option,amount_cents,paid_cents,balance_due_at,paid_at,attended,certificate_code,notes,sessions(starts_at,slot,course_id)').order('created_at', { ascending: false }).then(function (r) {
         fail(r); views._b = r.data;
-        return '<div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn ghost sm" data-csv="bookings">Esporta CSV</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data richiesta</th><th>Partecipante</th><th>Ordine</th><th>Corso</th><th>Importo</th><th>Stato</th></tr></thead><tbody>' +
+        var LBL = { saldo: 'Saldo online', acconto: 'Acconto + saldo', bonifico: 'Bonifico' };
+        var tot = r.data.filter(function (b) { return ['pagata', 'acconto_versato'].indexOf(b.status) >= 0; });
+        var cash = tot.reduce(function (a, b) { return a + (b.paid_cents || 0); }, 0);
+        return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center"><p><b>' + tot.length + '</b> iscrizioni confermate · incassati <b>' + AME.money(cash) + '</b></p><button class="btn ghost sm" data-csv="bookings">Esporta CSV</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Richiesta</th><th>Partecipante</th><th>Corso</th><th>Pagamento</th><th>Fattura</th><th>Stato</th><th>Presenza</th></tr></thead><tbody>' +
           (r.data.map(function (b) {
-            return '<tr data-id="' + b.id + '"><td>' + dt(b.created_at) + '</td><td><b>' + esc(b.first_name + ' ' + b.last_name) + '</b><br><span class="small">' + esc(b.email) + ' ' + esc(b.phone || '') + '</span></td><td>' + esc(b.ordine_province) + ' n. ' + esc(b.ordine_number) + '</td>' +
-              '<td>' + esc(AME.course(b.sessions && b.sessions.course_id).name) + '<br><span class="small">' + dt(b.sessions && b.sessions.starts_at) + '</span></td><td>' + AME.money(b.amount_cents) + '</td>' +
-              '<td><select data-status>' + ['in_attesa_pagamento', 'pagata', 'annullata', 'rimborsata', 'scaduta'].map(function (x) { return '<option' + (x === b.status ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></td></tr>';
-          }).join('') || '<tr><td colspan="6" class="muted">Nessuna prenotazione.</td></tr>') + '</tbody></table></div>';
+            var rest = (b.amount_cents || 0) - (b.paid_cents || 0);
+            var inv = b.invoice_type === 'privato' ? 'Privato' + (b.tax_code ? '<br>CF ' + esc(b.tax_code) : '') : esc(b.company_name || (b.first_name + ' ' + b.last_name)) + '<br>P.IVA ' + esc(b.vat_number || '') + '<br>' + esc(b.sdi_code || b.pec || '');
+            return '<tr data-id="' + b.id + '"><td>' + dt(b.created_at) + '</td><td><b>' + esc(b.first_name + ' ' + b.last_name) + '</b><br><span class="small">' + esc(b.email) + ' ' + esc(b.phone || '') + '<br>Ordine ' + esc(b.ordine_province) + ' n. ' + esc(b.ordine_number) + '</span></td>' +
+              '<td>' + esc(AME.course(b.sessions && b.sessions.course_id).name) + '<br><span class="small">' + dt(b.sessions && b.sessions.starts_at) + '</span></td>' +
+              '<td><span class="small">' + (LBL[b.payment_option] || '') + '</span><br><b>' + AME.money(b.paid_cents || 0) + '</b> / ' + AME.money(b.amount_cents) +
+              (rest > 0 && ['annullata', 'scaduta', 'rimborsata'].indexOf(b.status) < 0 ? '<br><button class="btn ghost sm" data-transfer style="margin-top:6px">Bonifico ricevuto · ' + AME.money(rest) + '</button>' : '') + '</td>' +
+              '<td class="small">' + inv + '</td>' +
+              '<td><select data-status>' + ['in_attesa_pagamento', 'in_attesa_bonifico', 'acconto_versato', 'pagata', 'annullata', 'rimborsata', 'scaduta'].map(function (x) { return '<option' + (x === b.status ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></td>' +
+              '<td><label class="small"><input type="checkbox" data-attended' + (b.attended ? ' checked' : '') + ' style="width:auto"> presente</label>' + (b.certificate_code ? '<br><span class="small muted">' + esc(b.certificate_code) + '</span>' : '') + '</td></tr>';
+          }).join('') || '<tr><td colspan="7" class="muted">Nessuna prenotazione.</td></tr>') + '</tbody></table></div>' +
+          '<p class="muted small" style="margin-top:12px">“Bonifico ricevuto” registra l’importo mancante, conferma l’iscrizione e sblocca l’area riservata. “Presente” rende disponibile l’attestato nell’area riservata del partecipante.</p>';
       });
     },
     waitlist: function () {
@@ -109,7 +120,7 @@
       var k = el.dataset.k, v = el.type === 'checkbox' ? el.checked : el.value;
       if (/_cents$/.test(k)) v = cents(v);
       else if (k === 'starts_at') v = v ? new Date(v).toISOString() : null;
-      else if (k === 'seats_total' || k === 'sort' || k === 'duration_min') v = v === '' ? null : +v;
+      else if (k === 'seats_total' || k === 'sort' || k === 'duration_min' || k === 'balance_days') v = v === '' ? null : +v;
       else if (typeof v === 'string' && v === '' && k !== 'title') v = null;
       o[k] = v;
     });
@@ -123,11 +134,16 @@
     if (t.matches('[data-save-course]')) save('courses');
     if (t.matches('[data-new]')) sb.from('sessions').insert({ course_id: COURSES[1] ? COURSES[1].id : 'toxin-1', starts_at: new Date(Date.now() + 30 * 864e5).toISOString(), slot: 'mattina', seats_total: 6 }).then(fail).then(render);
     if (t.matches('[data-new-lesson]')) sb.from('lessons').insert({ course_id: COURSES[0].id, title: 'Nuova lezione', sort: 99 }).then(fail).then(render);
-    if (t.matches('[data-csv]')) csv(t.dataset.csv === 'bookings' ? (views._b || []).map(function (b) { var s = b.sessions || {}; delete b.sessions; b.corso = AME.course(s.course_id).name; b.data_corso = dt(s.starts_at); b.importo = euro(b.amount_cents); return b; }) : (views._w || []), t.dataset.csv);
+    if (t.matches('[data-transfer]')) {
+      if (!confirm('Confermi di aver ricevuto il bonifico? L’iscrizione risulterà pagata.')) return;
+      sb.rpc('admin_register_transfer', { p_booking: tr.dataset.id }).then(fail).then(function () { say('Pagamento registrato, iscrizione confermata.', 'ok'); render(); });
+    }
+    if (t.matches('[data-csv]')) csv(t.dataset.csv === 'bookings' ? (views._b || []).map(function (b) { var s = b.sessions || {}; delete b.sessions; b.corso = AME.course(s.course_id).name; b.data_corso = dt(s.starts_at); b.importo = euro(b.amount_cents); b.versato = euro(b.paid_cents); delete b.amount_cents; delete b.paid_cents; return b; }) : (views._w || []), t.dataset.csv);
   });
   body.addEventListener('change', function (e) {
     var t = e.target, tr = t.closest('tr');
     if (t.matches('[data-status]')) sb.from('bookings').update({ status: t.value }).eq('id', tr.dataset.id).then(fail).then(function () { say('Stato aggiornato.', 'ok'); });
+    if (t.matches('[data-attended]')) sb.rpc('admin_set_attended', { p_booking: tr.dataset.id, p_attended: t.checked }).then(fail).then(function () { say(t.checked ? 'Presenza registrata: attestato disponibile.' : 'Presenza tolta.', 'ok'); render(); });
     if (t.matches('[data-handled]')) sb.from('contact_requests').update({ handled: t.checked }).eq('id', tr.dataset.id).then(fail);
   });
   function render() { body.innerHTML = '<p class="muted">Caricamento…</p>'; views[tab]().then(function (h) { body.innerHTML = h; }).catch(function () { body.innerHTML = ''; }); }

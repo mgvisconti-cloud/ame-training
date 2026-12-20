@@ -57,3 +57,58 @@ export function emailLayout(title: string, body: string, cta?: { href: string; l
   <p style="font:13px/1.6 Arial,sans-serif;color:#6E5A40;margin-top:32px;border-top:1px solid #E4D9C3;padding-top:16px">AMÈ TRAINING · Formazione pratica in medicina estetica per medici · Vicenza<br>Attestato privato, non ECM.</p>
   </td></tr></table></body></html>`;
 }
+
+export const euro = (c: number) => (c / 100).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+
+// Coordinate per il bonifico (segreti della funzione: BANK_HOLDER, BANK_IBAN, BANK_NAME)
+export function bank() {
+  return {
+    holder: Deno.env.get("BANK_HOLDER") ?? "[Intestatario del conto]",
+    iban: Deno.env.get("BANK_IBAN") ?? "[IBAN da inserire]",
+    bank: Deno.env.get("BANK_NAME") ?? "",
+  };
+}
+
+// Sessione Stripe Checkout. Nessun payment_method_types: Stripe mostra i metodi attivi nella dashboard
+// (carta, Apple Pay, Google Pay, PayPal, Klarna, Satispay…) in base al dispositivo del cliente.
+export async function stripeCheckout(o: {
+  email: string; amount: number; name: string; description: string; bookingId: string; paymentId: string;
+  successUrl: string; cancelUrl: string;
+}): Promise<{ ok: boolean; id?: string; url?: string; error?: unknown }> {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) return { ok: false, error: "STRIPE_SECRET_KEY mancante" };
+  const p = new URLSearchParams();
+  p.set("mode", "payment");
+  p.set("customer_email", o.email);
+  p.set("client_reference_id", o.bookingId);
+  p.set("success_url", o.successUrl);
+  p.set("cancel_url", o.cancelUrl);
+  p.set("expires_at", String(Math.floor(Date.now() / 1000) + 31 * 60));
+  p.set("allow_promotion_codes", "true");
+  p.set("billing_address_collection", "auto");
+  p.set("locale", "it");
+  p.set("line_items[0][quantity]", "1");
+  p.set("line_items[0][price_data][currency]", "eur");
+  p.set("line_items[0][price_data][unit_amount]", String(o.amount));
+  p.set("line_items[0][price_data][product_data][name]", o.name);
+  p.set("line_items[0][price_data][product_data][description]", o.description);
+  p.set("metadata[booking_id]", o.bookingId);
+  p.set("metadata[payment_id]", o.paymentId);
+  p.set("payment_intent_data[metadata][booking_id]", o.bookingId);
+  p.set("payment_intent_data[metadata][payment_id]", o.paymentId);
+  p.set("payment_intent_data[description]", o.name);
+  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" }, body: p,
+  });
+  const cs = await r.json();
+  if (!r.ok) return { ok: false, error: cs };
+  return { ok: true, id: cs.id, url: cs.url };
+}
+
+export async function sessionInfo(db: ReturnType<typeof admin>, sessionId: string) {
+  const { data: s } = await db.from("sessions").select("starts_at, date_tbc, slot, location, courses(name)").eq("id", sessionId).single();
+  // deno-lint-ignore no-explicit-any
+  const name: string = (s as any)?.courses?.name ?? "Corso AMÈ";
+  const when = s ? new Date(s.starts_at).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" }) : "";
+  return { name, when: s?.date_tbc ? "data in definizione" : when, slot: s?.slot ?? "", location: s?.location ?? "Vicenza" };
+}
