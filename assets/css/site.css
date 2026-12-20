@@ -6,7 +6,7 @@
   --sand:#C9B896;--sand-l:#E3D6B8;--sand-d:#B39E74;--sand-dd:#8F7A55;
   --ivory:#F7F1E3;--ivory-2:#EFE6D3;--paper:#FBF7EE;--line:#E4D9C3;--label:#6E5A40;
   --serif:'Bodoni Moda','Didot','Times New Roman',serif;--sans:Jost,system-ui,-apple-system,sans-serif;
-  --wrap:1280px;--gut:clamp(20px,4vw,56px);--sec:clamp(88px,11vw,152px);
+  --wrap:1280px;--gut:clamp(20px,4vw,56px);--sec:clamp(64px,11vw,152px);
   --r:6px;--ease:cubic-bezier(.2,.7,.2,1);
   --sh-1:0 1px 2px rgba(42,24,16,.06),0 4px 12px rgba(42,24,16,.06);
   --sh-2:0 2px 4px rgba(42,24,16,.06),0 12px 28px -6px rgba(42,24,16,.18),0 32px 64px -24px rgba(42,24,16,.22);
@@ -410,7 +410,8 @@ body.over-hero .site-h:not(.scrolled):not(.open) .nav>a,body.over-hero .site-h:n
 .cta::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 80% 50%,rgba(201,184,150,.25),transparent 60%),linear-gradient(90deg,var(--esp-d) 20%,rgba(42,24,16,.6))}
 .cta h2{color:var(--ivory)}.cta h2 em{color:var(--sand)}
 .cta .acts{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:860px){.cta{grid-template-columns:1fr}.cta .acts{justify-content:flex-start}}
+@media (max-width:860px){.cta{grid-template-columns:minmax(0,1fr)}.cta>*{min-width:0}.cta .acts{justify-content:flex-start}}
+@media (max-width:600px){.cta{padding:40px 24px;border-radius:18px}.cta .acts .btn{width:100%;justify-content:center}}
 
 /* requisiti, inclusi */
 .req{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
@@ -527,4 +528,12 @@ body.over-hero .site-h:not(.scrolled):not(.open) .nav>a,body.over-hero .site-h:n
 @media (max-width:600px){
   .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;overflow:visible}
   .chip{justify-content:center;padding:13px 10px;letter-spacing:.12em}
+}
+@media (max-width:600px){
+  .prog .acc summary .when{display:block;margin:0 0 8px}
+  .prog .acc summary{align-items:flex-start}
+  .stepper{flex-wrap:nowrap;gap:6px}
+  .stepper li{flex:1 1 0;min-width:0;justify-content:center;flex-direction:column;gap:6px;padding:10px 4px;border-radius:14px;font-size:10px;letter-spacing:.1em;text-align:center}
+  .opt{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:18px}
+  .opt>:last-child{grid-column:2;text-align:left!important}
 }
