@@ -1,0 +1,52 @@
+/* AMÈ TRAINING · stili condivisi (palette ESPRESSO, valori HEX proposti nel brief) */
+:root{--espresso:#3C2415;--espresso-deep:#2A1810;--sand:#C9B896;--ivory:#F7F1E3;--ivory-2:#EFE6D3;--label:#6E5A40}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--espresso);outline-offset:3px}
+input,select,textarea{border-radius:0}
+
+/* Accordion (FAQ, programma) */
+details.acc>summary{list-style:none}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc .sign::before{content:"+"}
+details.acc[open] .sign::before{content:"−"}
+
+/* Filtri calendario */
+.chip{font:inherit;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:400;padding:11px 18px;cursor:pointer;border:1px solid var(--espresso);background:transparent;color:var(--espresso);transition:background-color .3s,color .3s}
+.chip[aria-pressed="true"]{background:var(--espresso);color:var(--ivory)}
+
+/* Passaggi prenotazione */
+.step{border-bottom:1px solid var(--sand)}
+.step .dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:400;border:1px solid var(--sand);color:var(--label)}
+.step.on{border-bottom:2px solid var(--espresso)}
+.step.on .dot{background:var(--espresso);color:var(--ivory);border-color:var(--espresso)}
+
+/* Lezioni area riservata */
+.lesson{font:inherit;display:flex;align-items:center;gap:14px;width:100%;padding:16px 14px;border:0;border-bottom:1px solid #E4D9C3;cursor:pointer;color:var(--espresso-deep);background:transparent}
+.lesson.active{background:var(--ivory-2)}
+.ldot{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--sand);color:var(--label)}
+.lesson.done .ldot{background:var(--espresso);color:var(--ivory);border-color:var(--espresso)}
+
+/* Messaggio moduli */
+.form-note{font-size:14px;padding:14px 16px;background:var(--ivory-2);border:1px solid var(--sand);color:var(--espresso)}
+
+/* Comparsa morbida delle sezioni */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.shown{opacity:1;transform:none}
+
+/* Smartphone */
+@media (max-width:720px){
+  h1{font-size:44px!important;line-height:1.08!important}
+  h2{font-size:34px!important}
+  section,header>div,footer>div{padding-left:22px!important;padding-right:22px!important}
+  header nav{gap:18px!important;font-size:11px!important}
+  #waitlist{padding:26px!important}
+  main{padding:32px 22px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+  .reveal{opacity:1;transform:none}
+}
