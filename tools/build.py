@@ -61,6 +61,7 @@ def head(title, desc=DESC, img="assets/img/hero.jpg", extra=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{escape(full)}</title>
+<meta name="claude:search" content="Anteprima del sito di AMÈ TRAINING, academy di formazione pratica in medicina estetica per medici a Vicenza. Si naviga tra home, corsi, calendario, prenotazione, area riservata e pannello di gestione. Stile caldo espresso e avorio con titoli serif e pulsanti in rilievo.">
 <meta name="description" content="{escape(desc)}">
 <meta name="robots" content="{robots}">
 <meta property="og:title" content="{escape(full)}">
