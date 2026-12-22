@@ -82,7 +82,8 @@
   $$('input[name=payment_option]', form).forEach(function (r) { r.addEventListener('change', show); });
   invoice();
 
-  (demo ? Promise.resolve(demoSessions()) : AME.sessions()).then(function (all) {
+  var bound = false;
+  function renderSessions(all) {
     list = all;
     var box = $('#bk-sessions');
     if (!all.length) { box.innerHTML = '<p>Nessuna data in calendario. <a href="index.html#lista">Iscriviti alla lista d\'attesa</a>.</p>'; return; }
@@ -97,9 +98,15 @@
     }).join('') + (all.some(function (s) { return s.booking_open; }) ? '' : '<p class="note">Le prenotazioni apriranno al lancio. Nel frattempo puoi <a href="index.html#lista">entrare nella lista d\'attesa</a> oppure <a href="prenotazione.html?demo=1">provare la prenotazione con una data di esempio</a>.</p>');
     var pre = $('input[name=session_id]:checked', box);
     if (pre) chosen = list.filter(function (s) { return s.id === pre.value; })[0];
-    box.addEventListener('change', function (e) { if (e.target.name !== 'session_id') return; chosen = list.filter(function (s) { return s.id === e.target.value; })[0]; show(); });
+    if (!bound) { bound = true; box.addEventListener('change', function (e) { if (e.target.name !== 'session_id') return; chosen = list.filter(function (s) { return s.id === e.target.value; })[0]; show(); }); }
     show();
-  });
+  }
+  /* prima le date di riserva (subito), poi quelle del database */
+  if (demo) renderSessions(demoSessions());
+  else {
+    if (window.AME_FALLBACK_SESSIONS) renderSessions(window.AME_FALLBACK_SESSIONS.slice());
+    AME.sessions().then(renderSessions);
+  }
 
   back.addEventListener('click', function () { step = Math.max(1, step - 1); say(''); show(); top(); });
   next.addEventListener('click', function () {

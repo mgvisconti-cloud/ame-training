@@ -27,7 +27,7 @@ COURSES = [
                        "Valutare il paziente e definire un piano di trattamento",
                        "Eseguire una tecnica di iniezione sicura e precisa",
                        "Riconoscere e gestire i possibili eventi avversi"],
-        "audience": "Medici iscritti all'Ordine che vogliono avvicinarsi all'uso della tossina botulinica con un metodo strutturato e una pratica reale, non simulata. Prerequisiti specifici: [in definizione].",
+        "audience": "Medici iscritti all'Ordine che vogliono avvicinarsi all'uso della tossina botulinica con un metodo strutturato e una pratica reale, non simulata.",
         "next": "toxin-2",
     },
     {
@@ -55,7 +55,7 @@ COURSES = [
                        "Selezionare il paziente e il prodotto adatto",
                        "Applicare le tecniche di base con ago e cannula",
                        "Prevenire e gestire le complicanze"],
-        "audience": "Medici iscritti all'Ordine che iniziano a lavorare con i filler. Prerequisiti specifici: [in definizione].",
+        "audience": "Medici iscritti all'Ordine che iniziano a lavorare con i filler.",
         "next": "filler-2",
     },
     {

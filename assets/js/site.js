@@ -182,7 +182,7 @@
       '<div class="dcol">' + seats + '<span class="muted">' + (s.price_cents == null ? 'Quota in definizione' : AME.money(s.price_cents)) + '</span></div>' + btn + '</div>';
   }
   var dateBoxes = $$('[data-dates]');
-  if (dateBoxes.length) AME.sessions().then(function (list) {
+  function paintDates(list) {
     dateBoxes.forEach(function (box) {
       var limit = +box.dataset.limit, items = limit ? list.slice(0, limit) : list, html = '', last = '';
       items.forEach(function (s) {
@@ -192,6 +192,11 @@
       box.innerHTML = html || '<p class="muted">Date in definizione: iscriviti alla lista d\'attesa per riceverle per primo.</p>';
       observe(box);
     });
+  }
+  /* subito le date di riserva (nessun vuoto mentre il database risponde), poi quelle reali */
+  if (dateBoxes.length && w.AME_FALLBACK_SESSIONS) paintDates(w.AME_FALLBACK_SESSIONS.slice());
+  if (dateBoxes.length || $('[data-course-box]')) AME.sessions().then(function (list) {
+    if (dateBoxes.length) paintDates(list);
     var calChips = $$('[data-cal-filter]'), empty = $('#cal-empty');
     calChips.forEach(function (chip) {
       chip.addEventListener('click', function () {

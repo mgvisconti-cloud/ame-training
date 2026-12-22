@@ -154,9 +154,9 @@ def footer(scripts=()):
 </div>
 <div><h4>Academy</h4><ul><li><a href="academy.html">Chi siamo</a></li><li><a href="academy.html#metodo">Il metodo</a></li><li><a href="docenti.html">Docenti</a></li><li><a href="calendario.html">Calendario</a></li><li><a href="area-riservata.html">Area riservata</a></li></ul></div>
 <div><h4>Corsi</h4><ul>{links}</ul></div>
-<div><h4>Contatti</h4><ul><li><a href="contatti.html">Scrivici</a></li><li>[email@dominio.it]</li><li>[Telefono]</li><li>Ambulatorio a Vicenza</li><li><a href="index.html#lista">Lista d'attesa</a></li></ul></div>
+<div><h4>Contatti</h4><ul><li><a href="contatti.html">Scrivici</a></li><li>Ambulatorio a Vicenza</li><li><a href="index.html#lista">Lista d'attesa</a></li></ul></div>
 </div>
-<div class="foot-b"><span>© 2027 AMÈ TRAINING · [Ragione sociale] · P.IVA [da inserire]</span><span><a href="privacy.html">Privacy</a> · <a href="cookie.html">Cookie</a> · <a href="termini.html">Termini</a> · <a href="#" data-cookie-open>Preferenze cookie</a> · Attestato privato, non ECM</span></div>
+<div class="foot-b"><span>© 2027 AMÈ TRAINING</span><span><a href="privacy.html">Privacy</a> · <a href="cookie.html">Cookie</a> · <a href="termini.html">Termini</a> · <a href="#" data-cookie-open>Preferenze cookie</a> · Attestato privato, non ECM</span></div>
 </div>
 </footer>
 <button type="button" class="back-top" aria-label="Torna su">{ic("up", 20, sw=1.6)}</button>
@@ -261,8 +261,8 @@ def cta_band():
 
 STATS = f'''<section class="wrap" aria-label="Il corso in numeri"><div class="stats">
 <div class="stat rv"><b><span data-count="30">30</span>′</b><span>di teoria online, da seguire prima del corso</span></div>
-<div class="stat rv rv-d1"><b>3–<span data-count="4">4</span></b><span>pazienti trattati da ogni partecipante</span></div>
-<div class="stat rv rv-d2"><b>½</b><span>giornata di pratica guidata in ambulatorio</span></div>
+<div class="stat rv rv-d1"><b class="half">3–<span data-count="4">4</span></b><span>pazienti trattati da ogni partecipante</span></div>
+<div class="stat rv rv-d2"><b class="half">½</b><span>giornata di pratica guidata in ambulatorio</span></div>
 <div class="stat rv rv-d3"><b><span data-count="5">5</span></b><span>corsi, dai fondamenti alle tecniche avanzate</span></div>
 </div></section>'''
 
@@ -273,14 +273,14 @@ METHOD = f'''<div class="steps">
 </div>'''
 
 TEAM = '''<div class="team">
-<div class="prof rv"><div class="frame"><div class="ph"><img src="assets/img/adele.jpg" alt="Ritratto della Dott.ssa Adele Di Costanzo (foto provvisoria)" loading="lazy"></div></div><div class="stack" style="gap:10px"><p class="kicker">Co-fondatrice e docente</p><h3>Dott.ssa Adele Di Costanzo</h3><p>[Breve biografia: formazione, specializzazione ed esperienza clinica in medicina estetica.]</p></div></div>
-<div class="prof rv rv-d1"><div class="frame"><div class="ph"><img src="assets/img/marta.jpg" alt="Ritratto della Dott.ssa Marta Pasqualato (foto provvisoria)" loading="lazy"></div></div><div class="stack" style="gap:10px"><p class="kicker">Co-fondatrice e docente</p><h3>Dott.ssa Marta Pasqualato</h3><p>[Breve biografia: formazione, specializzazione ed esperienza clinica in medicina estetica.]</p></div></div>
+<div class="prof rv"><div class="frame"><div class="ph"><img src="assets/img/adele.jpg" alt="Ritratto della Dott.ssa Adele Di Costanzo (foto provvisoria)" loading="lazy"></div></div><div class="stack" style="gap:10px"><p class="kicker">Co-fondatrice e docente</p><h3>Dott.ssa Adele Di Costanzo</h3><p>Il profilo completo, con formazione ed esperienza clinica, sarà pubblicato a breve.</p></div></div>
+<div class="prof rv rv-d1"><div class="frame"><div class="ph"><img src="assets/img/marta.jpg" alt="Ritratto della Dott.ssa Marta Pasqualato (foto provvisoria)" loading="lazy"></div></div><div class="stack" style="gap:10px"><p class="kicker">Co-fondatrice e docente</p><h3>Dott.ssa Marta Pasqualato</h3><p>Il profilo completo, con formazione ed esperienza clinica, sarà pubblicato a breve.</p></div></div>
 </div>'''
 
 REQ = '''<div class="req">
 <div class="rv"><span class="ix">i.</span><b>Laurea in Medicina</b><p>I corsi sono riservati ai medici.</p></div>
 <div class="rv rv-d1"><span class="ix">ii.</span><b>Iscrizione all'Ordine</b><p>Il numero di iscrizione viene richiesto al momento della prenotazione.</p></div>
-<div class="rv rv-d2"><span class="ix">iii.</span><b>Assicurazione</b><p>[Requisiti assicurativi in definizione.]</p></div>
+<div class="rv rv-d2"><span class="ix">iii.</span><b>Assicurazione</b><p>I requisiti assicurativi saranno comunicati prima dell'apertura delle iscrizioni.</p></div>
 <div class="rv rv-d3"><span class="ix">iv.</span><b>Prerequisiti di corso</b><p>Per i livelli avanzati, il corso base corrispondente o esperienza equivalente.</p></div>
 </div>'''
 
@@ -295,7 +295,7 @@ def build_home():
 <div class="hero-bg parallax" data-speed="0.25"><img src="assets/img/hero.jpg" alt="Una docente AMÈ segna i punti di trattamento su una paziente davanti a un piccolo gruppo di medici in divisa espresso" fetchpriority="high"></div>
 <div class="wrap">
 <div class="hero-t">
-<p class="kicker">Academy di medicina estetica · per medici</p>
+<p class="kicker">Medicina estetica · per medici</p>
 <h1 id="h1"><span class="ln"><span>La medicina estetica</span></span><span class="ln"><span>si impara</span></span><span class="ln"><span><em>con le mani.</em></span></span></h1>
 <p class="lead">Teoria online, poi pratica guidata su pazienti reali in ambulatorio a Vicenza, in piccoli gruppi e con la supervisione diretta delle docenti.</p>
 <div class="hero-a">{cta_main("btn sand", "Entra nella lista d’attesa")}<a href="corsi.html" class="btn glass">Scopri i corsi</a></div>
@@ -418,7 +418,7 @@ def build_academy():
 <div class="txt">
 <p class="kicker rv">La nostra storia</p>
 <h2 class="rv rv-d1">AMÈ, da <em>Adele e Marta.</em></h2>
-<p class="lead rv rv-d2">[Storia dell'Academy: come si sono incontrate le fondatrici, perché hanno deciso di insegnare, cosa le distingue.]</p>
+<p class="lead rv rv-d2">Due mediche, un'esperienza clinica condivisa e la stessa convinzione: si impara davvero solo con la pratica, seguiti da vicino.</p>
 <p class="rv rv-d2">Ogni corso è costruito attorno alla pratica guidata su pazienti reali. La teoria si studia prima, online; il tempo in presenza è dedicato al lavoro clinico, in gruppi piccoli e con la supervisione costante delle docenti.</p>
 <div class="sig rv rv-d3"><b>Adele &amp; Marta</b><span>Fondatrici e docenti</span></div>
 </div>
@@ -448,7 +448,7 @@ def build_academy():
 <div class="txt">
 <p class="kicker rv">La sede</p>
 <h2 class="rv rv-d1">Un ambulatorio <em>a Vicenza.</em></h2>
-<p class="rv rv-d2">La pratica si svolge in un ambulatorio attrezzato a Vicenza. L'indirizzo preciso viene comunicato con la conferma di iscrizione. [Struttura in definizione.]</p>
+<p class="rv rv-d2">La pratica si svolge in un ambulatorio attrezzato a Vicenza. L'indirizzo preciso viene comunicato con la conferma di iscrizione. </p>
 <p class="rv rv-d2 muted small">Partner per i materiali: in definizione. Loghi e menzioni saranno pubblicati solo dopo l'accordo con i partner.</p>
 <div class="rv rv-d3"><a href="contatti.html" class="btn ghost">Contattaci {ARR}</a></div>
 </div>
@@ -466,7 +466,7 @@ def build_docenti():
 <section class="sec alt"><div class="wrap narrow">
 <div class="head center"><div class="center"><p class="kicker rv">Video di presentazione</p><h2 class="rv rv-d1">Conosci Adele e Marta</h2></div></div>
 <div class="video rv" style="background:linear-gradient(0deg,rgba(30,15,7,.55),rgba(30,15,7,.25)),url(assets/img/docenti.jpg) 50% 30%/cover"><span style="width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--ivory);box-shadow:0 6px 0 #B9A47C,0 20px 30px -8px rgba(0,0,0,.6)">{ic("play", 26, "#3C2415", 1.6)}</span></div>
-<p class="muted small" style="text-align:center;margin-top:16px">[Video in arrivo]</p>
+<p class="muted small" style="text-align:center;margin-top:16px">Video in arrivo</p>
 </div></section>
 {cta_band().replace('style="padding-top:0"', '')}'''
     page("docenti.html", "Docenti", body, "docenti", img="assets/img/docenti.jpg")
@@ -510,7 +510,7 @@ def build_course(c):
 <div style="justify-self:end"><a href="{url(nxt)}" class="btn sand">Scopri {nxt["name"].replace("AMÈ ", "")} {ARR}</a></div></div></section>'''
     cfaq = [("Serve esperienza precedente?", c["audience"]),
             ("Cosa è incluso nella quota?", "Lezione online, Course Book, materiali per la pratica e 3–4 pazienti a partecipante già selezionati. La quota è in definizione."),
-            ("Cosa devo portare?", "[Indicazioni pratiche in definizione: documenti, abbigliamento, materiali.]"),
+            ("Cosa devo portare?", "Le indicazioni su documenti, abbigliamento e materiali arriveranno con la conferma di iscrizione."),
             ("Ricevo un attestato?", "Sì: un attestato privato di partecipazione, non ECM, firmato dalle docenti.")]
     if c["id"] in ("toxin-1", "filler-2"):
         cfaq.append(("Posso prenotare anche l'altro modulo della giornata?", "Sì. TOXIN 1 si svolge al mattino e FILLER 2 al pomeriggio: i due moduli si prenotano anche separatamente."))
@@ -778,7 +778,7 @@ def build_contatti():
 <section class="sec"><div class="wrap split" style="align-items:start">
 <div class="stack">
 <p class="kicker rv">Scrivici</p><h2 class="rv rv-d1">Siamo qui per <em>aiutarti a scegliere.</em></h2>
-<div class="perks rv rv-d2" style="border-color:var(--line)"><div style="border-color:var(--line)"><i>{ic("mail", 14, sw=1.8)}</i>[email@dominio.it]</div><div style="border-color:var(--line)"><i>{ic("pin", 14, sw=1.8)}</i>Ambulatorio a Vicenza</div><div style="border-color:var(--line)"><i>{ic("ig", 14, sw=1.8)}</i>Instagram [@account]</div></div>
+<div class="perks rv rv-d2" style="border-color:var(--line)"><div style="border-color:var(--line)"><i>{ic("pin", 14, sw=1.8)}</i>Ambulatorio a Vicenza</div><div style="border-color:var(--line)"><i>{ic("ig", 14, sw=1.8)}</i>Instagram in arrivo</div></div>
 </div>
 <form class="form rv" data-form="contact" novalidate>
 <div class="grid2"><label class="fl">Nome e cognome<input name="name" autocomplete="name" required></label><label class="fl">Email<input type="email" name="email" autocomplete="email" required></label></div>
@@ -825,7 +825,7 @@ def build_coming_soon():
 <div style="display:flex;flex-direction:column;justify-content:center;gap:26px;padding:clamp(36px,6vw,90px)">
 <span class="logo" style="color:var(--ivory);align-self:flex-start"><b style="font-size:46px">AMÈ</b><span style="font-size:10px">TRAINING</span><i></i></span>
 <p class="kicker" style="color:var(--sand)">Presto online · febbraio 2027</p>
-<h1 style="color:var(--ivory);font-size:clamp(40px,5vw,72px)">La medicina estetica si impara <em style="color:var(--sand)">con le mani.</em></h1>
+<h1 style="color:var(--ivory);font-size:clamp(38px,4.2vw,60px)">La medicina estetica si impara <em style="color:var(--sand);display:block">con le mani.</em></h1>
 <p class="lead" style="color:#E6DBC6">Formazione pratica per medici: teoria online e pratica guidata su pazienti reali a Vicenza. Iscriviti per ricevere date e quote prima degli altri.</p>
 <form class="form" data-form="waitlist" data-source="coming-soon" novalidate>
 <div class="grid2"><label class="fl">Nome<input name="first_name" required autocomplete="given-name"></label><label class="fl">Cognome<input name="last_name" required autocomplete="family-name"></label></div>
